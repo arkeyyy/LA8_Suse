@@ -1,10 +1,7 @@
 package com.example.graphssuse;
 
 import javafx.event.ActionEvent;
-import javafx.fxml.FXML;
 import javafx.scene.Node;
-import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
 import javafx.scene.control.TextInputDialog;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
@@ -13,18 +10,20 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
-
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
-import java.util.Stack;
 import java.util.function.Consumer;
 
 public class HelloController {
     public AnchorPane apPane;
+    double offsetX, offsetY;
+    boolean isDragging = false;
 
     public void onVertexClicked(MouseEvent mouseEvent) {
+        if (isDragging){ isDragging = false; return; }
+
+
         TextInputDialog dialog = new TextInputDialog();
         dialog.showAndWait().ifPresent(new Consumer<String>() {
             @Override
@@ -55,6 +54,7 @@ public class HelloController {
         } catch (IOException | ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
+
         for(Vertex v : vertices){
             StackPane sp = new StackPane();
             sp.setOnMouseClicked(this::onVertexClicked);
@@ -70,6 +70,10 @@ public class HelloController {
             c.setStroke(Color.BLACK);
             c.setStrokeWidth(1);
             sp.getChildren().add(text);
+
+            sp.setOnMousePressed(this::onDragStart);
+            sp.setOnMouseDragged(this::onDragNodes);
+
             apPane.getChildren().add(sp);
         }
     }
@@ -113,6 +117,29 @@ public class HelloController {
         text.setText("?");
         text.setFont(Font.font(32));
         sp.getChildren().add(text);
+        sp.setOnMousePressed(this::onDragStart);
+        sp.setOnMouseDragged(this::onDragNodes);
         apPane.getChildren().add(sp);
+    }
+
+    public void onDragStart(MouseEvent mouseEvent) {
+        isDragging = false;
+        StackPane sp = (StackPane) mouseEvent.getSource();
+        offsetX = mouseEvent.getSceneX() - sp.getLayoutX();
+        offsetY = mouseEvent.getSceneY() - sp.getLayoutY();
+    }
+
+    public void onDragNodes(MouseEvent mouseEvent) {
+        isDragging = true;
+        StackPane sp = (StackPane) mouseEvent.getSource();
+        double newX = mouseEvent.getSceneX() - offsetX;
+        double newY = mouseEvent.getSceneY() - offsetY;
+
+        if (newX >= 0 && newX <= apPane.getWidth() - sp.getWidth()) {
+            sp.setLayoutX(newX);
+        }
+        if (newY >= 0 && newY <= apPane.getHeight() - sp.getHeight()) {
+            sp.setLayoutY(newY);
+        }
     }
 }
