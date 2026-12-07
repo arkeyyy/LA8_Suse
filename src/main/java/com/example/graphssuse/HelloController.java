@@ -1,8 +1,15 @@
 package com.example.graphssuse;
 
+import javafx.beans.binding.Bindings;
 import javafx.event.ActionEvent;
+import javafx.fxml.FXML;
 import javafx.scene.Node;
+import javafx.scene.control.Button;
+import javafx.scene.control.ContextMenu;
+import javafx.scene.control.Label;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputDialog;
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.AnchorPane;
 import javafx.scene.layout.StackPane;
@@ -11,87 +18,60 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.function.Consumer;
+import java.util.Deque;
 
 public class HelloController {
-    public AnchorPane apPane;
-    double offsetX, offsetY;
-    boolean isDragging = false;
+    private static final Path SAVE_FILE = Path.of("vertex.txt");
+
+    @FXML private AnchorPane apPane;
+    @FXML private Label ballCount;
+    @FXML private Button undoDeleteButton;
+
+    private record DeletedBall(StackPane ball, int index) {}
+
+    private final Deque<DeletedBall> deletedBalls = new ArrayDeque<>();
+    private double offsetX, offsetY;
+    private boolean isDragging;
 
     public void onVertexClicked(MouseEvent mouseEvent) {
-        if (isDragging){ isDragging = false; return; }
-
-
-        TextInputDialog dialog = new TextInputDialog();
-        dialog.showAndWait().ifPresent(new Consumer<String>() {
-            @Override
-            public void accept(String s) {
-                StackPane sp = (StackPane) mouseEvent.getSource();
-                Text t = (Text) sp.getChildren().get(1);
-                t.setText(s);
-            }
-        });
+        if (mouseEvent.getButton() != MouseButton.PRIMARY || isDragging) {
+            return;
+        }
+        StackPane ball = (StackPane) mouseEvent.getSource();
+        Text label = (Text) ball.getChildren().get(1);
+        new TextInputDialog().showAndWait().ifPresent(label::setText);
     }
 
-    public void initialize(){
-        // TODO load all the vertices into apPane
-        /*
-        List<StackPane> list;
-        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream("vertex.txt"))) {
-            list = (ArrayList<StackPane>) ois.readObject();
+    public void initialize() {
+        ballCount.textProperty().bind(Bindings.createStringBinding(() -> {
+            int count = apPane.getChildren().size();
+            return count + (count == 1 ? " ball" : " balls");
+        }, apPane.getChildren()));
+        undoDeleteButton.setDisable(true);
 
-        } catch (IOException | ClassNotFoundException e) {
-            System.err.println(e.getClass());
-        }
-        */
-        apPane.getChildren().clear();
-        ArrayList<Vertex> vertices = new ArrayList<>();
-
-        try(ObjectInputStream objectInputStream = new ObjectInputStream(new FileInputStream("vertex.txt"))){
-            vertices.addAll((Collection<? extends Vertex>) objectInputStream.readObject());
+        try (ObjectInputStream objectInputStream = new ObjectInputStream(Files.newInputStream(SAVE_FILE))) {
+            for (Object item : (Collection<?>) objectInputStream.readObject()) {
+                addBall((Vertex) item);
+            }
+        } catch (NoSuchFileException e) {
+            // The first save creates the file.
         } catch (IOException | ClassNotFoundException e) {
             throw new RuntimeException(e);
-        }
-
-        for(Vertex v : vertices){
-            StackPane sp = new StackPane();
-            sp.setOnMouseClicked(this::onVertexClicked);
-            sp.setLayoutX(v.xPos);
-            sp.setLayoutY(v.yPos);
-            Circle c = new Circle();
-            c.setRadius(42);
-            c.setFill(Color.web("#ffaf3f"));
-            sp.getChildren().add(c);
-            Text text = new Text();
-            text.setText(v.elem);
-            text.setFont(Font.font(32));
-            c.setStroke(Color.BLACK);
-            c.setStrokeWidth(1);
-            sp.getChildren().add(text);
-
-            sp.setOnMousePressed(this::onDragStart);
-            sp.setOnMouseDragged(this::onDragNodes);
-
-            apPane.getChildren().add(sp);
         }
     }
 
     public void onSaveClicked(ActionEvent actionEvent) {
-        // TODO save them stackpanes into serialized file
         ArrayList<Vertex> list = new ArrayList<>();
 
-        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("vertex.txt"))) {
+        try (ObjectOutputStream oos = new ObjectOutputStream(Files.newOutputStream(SAVE_FILE))) {
             for (Node child : apPane.getChildren()){
                 if (child instanceof StackPane){
-                /*
-                double xPos = child.getLayoutX();
-                double yPos = child.getLayoutY();
-                Text t = (Text) ((StackPane) child).getChildren().get(1);
-
-                list.add((StackPane) child);
-                */
                     Text t = (Text) ((StackPane) child).getChildren().get(1);
                     list.add(new Vertex(child.getLayoutX(), child.getLayoutY(), t.getText()));
                 }
@@ -103,26 +83,49 @@ public class HelloController {
     }
 
     public void onAddClicked(ActionEvent actionEvent) {
-        StackPane sp = new StackPane();
-        sp.setOnMouseClicked(this::onVertexClicked);
-        sp.setLayoutX((int)((Math.random() * 400)));
-        sp.setLayoutY((int)((Math.random() * 450)));
-        Circle circle = new Circle();
-        circle.setRadius(42);
+        addBall(new Vertex((int) (Math.random() * 400), (int) (Math.random() * 450), "?"));
+    }
+
+    private void addBall(Vertex vertex) {
+        Circle circle = new Circle(42, Color.web("#ffaf3f"));
         circle.setStroke(Color.BLACK);
-        circle.setStrokeWidth(1);
-        circle.setFill(Color.web("#ffaf3f"));
-        sp.getChildren().add(circle);
-        Text text = new Text();
-        text.setText("?");
-        text.setFont(Font.font(32));
-        sp.getChildren().add(text);
-        sp.setOnMousePressed(this::onDragStart);
-        sp.setOnMouseDragged(this::onDragNodes);
-        apPane.getChildren().add(sp);
+        Text label = new Text(vertex.elem);
+        label.setFont(Font.font(32));
+        StackPane ball = new StackPane(circle, label);
+        ball.setLayoutX(vertex.xPos);
+        ball.setLayoutY(vertex.yPos);
+        ball.setOnMouseClicked(this::onVertexClicked);
+        ball.setOnMousePressed(this::onDragStart);
+        ball.setOnMouseDragged(this::onDragNodes);
+
+        MenuItem delete = new MenuItem("Delete");
+        delete.setOnAction(event -> deleteBall(ball));
+        ContextMenu menu = new ContextMenu(delete);
+        ball.setOnContextMenuRequested(event -> {
+            menu.show(ball, event.getScreenX(), event.getScreenY());
+            event.consume();
+        });
+        apPane.getChildren().add(ball);
+    }
+
+    private void deleteBall(StackPane ball) {
+        int index = apPane.getChildren().indexOf(ball);
+        apPane.getChildren().remove(index);
+        deletedBalls.push(new DeletedBall(ball, index));
+        undoDeleteButton.setDisable(false);
+    }
+
+    @FXML
+    private void onUndoDeleteClicked() {
+        DeletedBall deleted = deletedBalls.pop();
+        apPane.getChildren().add(deleted.index(), deleted.ball());
+        undoDeleteButton.setDisable(deletedBalls.isEmpty());
     }
 
     public void onDragStart(MouseEvent mouseEvent) {
+        if (mouseEvent.getButton() != MouseButton.PRIMARY) {
+            return;
+        }
         isDragging = false;
         StackPane sp = (StackPane) mouseEvent.getSource();
         offsetX = mouseEvent.getSceneX() - sp.getLayoutX();
@@ -130,6 +133,9 @@ public class HelloController {
     }
 
     public void onDragNodes(MouseEvent mouseEvent) {
+        if (!mouseEvent.isPrimaryButtonDown()) {
+            return;
+        }
         isDragging = true;
         StackPane sp = (StackPane) mouseEvent.getSource();
         double newX = mouseEvent.getSceneX() - offsetX;
