@@ -1,20 +1,54 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.geometry.*?>
+<?import javafx.scene.canvas.Canvas?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 
-<VBox alignment="CENTER" prefHeight="613.0" prefWidth="652.0" spacing="20.0" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.example.graphssuse.HelloController">
-    <padding>
-        <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
-    </padding>
-   <children>
-      <AnchorPane fx:id="apPane" prefHeight="524.0" prefWidth="524.0" VBox.vgrow="ALWAYS" />
-      <HBox alignment="CENTER" spacing="12.0">
-         <Button onAction="#onAddClicked" text="Add" />
-         <Button onAction="#onSaveClicked" text="Save" />
-         <Button fx:id="undoDeleteButton" onAction="#onUndoDeleteClicked" text="Undo Delete" />
-         <Label fx:id="ballCount" />
-      </HBox>
-   </children>
+<VBox xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.example.graphssuse.HelloController"
+      prefWidth="900" prefHeight="700" styleClass="workspace" stylesheets="@blueprint.css">
+    <HBox alignment="CENTER_LEFT" spacing="8" styleClass="workspace-header">
+        <StackPane styleClass="lab-mark" mouseTransparent="true">
+            <Circle radius="9" styleClass="mark-circle" />
+            <SVGPath content="M 0 5 L 0 0 L 5 0 M 20 15 L 20 20 L 15 20" styleClass="mark-ticks" />
+        </StackPane>
+        <Label text="Serialization Lab" styleClass="workspace-title" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Button onAction="#onAddClicked" text="Add Ball" styleClass="primary-action">
+            <graphic><SVGPath content="M 6 0 V 12 M 0 6 H 12" styleClass="tool-icon" /></graphic>
+        </Button>
+        <Button fx:id="undoDeleteButton" onAction="#onUndoDeleteClicked" text="Undo Delete">
+            <graphic><SVGPath content="M 5 1 L 1 5 L 5 9 M 1.5 5 H 8 A 4 4 0 0 1 8 13 H 6" styleClass="tool-icon" /></graphic>
+        </Button>
+        <Button onAction="#onSaveClicked" text="Save">
+            <graphic><SVGPath content="M 1 1 H 10 L 13 4 V 13 H 1 Z M 4 1 V 5 H 9 V 1 M 4 13 V 9 H 10 V 13" styleClass="tool-icon" /></graphic>
+        </Button>
+    </HBox>
+    <ScrollPane fx:id="boardScroll" fitToWidth="true" fitToHeight="true"
+                minWidth="0" minHeight="0" VBox.vgrow="ALWAYS" styleClass="board-scroll">
+        <content>
+            <StackPane fx:id="boardSurface" styleClass="board-surface">
+                <Canvas fx:id="grid" managed="false" mouseTransparent="true" StackPane.alignment="TOP_LEFT" />
+                <AnchorPane fx:id="apPane" />
+                <Label fx:id="emptyMessage" text="Add a ball to begin" contentDisplay="TOP"
+                       graphicTextGap="14" mouseTransparent="true" styleClass="empty-message">
+                    <graphic>
+                        <StackPane>
+                            <Circle radius="18" styleClass="empty-disc" />
+                            <SVGPath content="M 23 0 V 8 M 23 38 V 46 M 0 23 H 8 M 38 23 H 46 M 19 23 H 27 M 23 19 V 27"
+                                     styleClass="empty-crosshair" />
+                        </StackPane>
+                    </graphic>
+                </Label>
+            </StackPane>
+        </content>
+    </ScrollPane>
+    <HBox alignment="CENTER_LEFT" spacing="8" styleClass="workspace-footer">
+        <Circle radius="3" styleClass="count-dot" />
+        <Label fx:id="ballCount" styleClass="ball-count" />
+        <Region HBox.hgrow="ALWAYS" />
+        <Label text="Click to rename · Drag to move · Right-click to delete" styleClass="gesture-guide" />
+    </HBox>
 </VBox>

@@ -1,0 +1,235 @@
+.workspace, .rename-dialog, .ball-menu {
+    -fx-base: #132438;
+    -fx-background: #101e2e;
+    -fx-control-inner-background: #0b1728;
+    -fx-accent: #63dcef;
+    -fx-focus-color: #8cecff;
+    -fx-faint-focus-color: transparent;
+    -fx-text-background-color: #e6f2fc;
+    -fx-font-family: "System";
+    -fx-font-size: 13px;
+}
+
+.workspace {
+    -fx-background-color: #101e2e;
+    -fx-padding: 0 18 0 18;
+}
+
+.workspace-header {
+    -fx-padding: 18 2 18 2;
+}
+
+.lab-mark {
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-background-color: #163648;
+    -fx-background-radius: 6;
+}
+
+.mark-circle, .mark-ticks, .tool-icon, .empty-crosshair {
+    -fx-fill: transparent;
+    -fx-stroke: #70e3f5;
+    -fx-stroke-width: 1.5;
+    -fx-stroke-line-cap: round;
+    -fx-stroke-line-join: round;
+}
+
+.workspace-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f0f7ff;
+}
+
+.workspace-header .button, .rename-dialog .button {
+    -fx-background-color: #14283d;
+    -fx-background-radius: 5;
+    -fx-border-color: #456179;
+    -fx-border-radius: 5;
+    -fx-border-width: 1;
+    -fx-padding: 8 13;
+    -fx-graphic-text-gap: 7;
+    -fx-text-fill: #deeaf5;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.tool-icon {
+    -fx-stroke: #c7d8e7;
+}
+
+.workspace-header .button:hover, .rename-dialog .button:hover {
+    -fx-background-color: #1b3650;
+    -fx-border-color: #80a8c4;
+}
+
+.workspace-header .button:pressed, .rename-dialog .button:pressed {
+    -fx-background-color: #0d1e30;
+}
+
+.workspace-header .primary-action, .rename-dialog .button:default {
+    -fx-background-color: #6bdfef;
+    -fx-border-color: #6bdfef;
+    -fx-text-fill: #09202c;
+}
+
+.primary-action .tool-icon {
+    -fx-stroke: #09202c;
+    -fx-stroke-width: 2;
+}
+
+.workspace-header .primary-action:hover, .rename-dialog .button:default:hover {
+    -fx-background-color: #9aebf7;
+    -fx-border-color: #9aebf7;
+}
+
+.workspace-header .primary-action:pressed, .rename-dialog .button:default:pressed {
+    -fx-background-color: #48c8de;
+    -fx-border-color: #48c8de;
+}
+
+.workspace-header .button:focused, .rename-dialog .button:focused {
+    -fx-effect: dropshadow(gaussian, #c6f5ff, 2, 1, 0, 0);
+    -fx-border-color: #f0fbff;
+}
+
+.workspace-header .button:disabled {
+    -fx-opacity: 0.56;
+    -fx-cursor: default;
+}
+
+.board-scroll {
+    -fx-background-color: #36516a;
+    -fx-background-insets: 0;
+    -fx-padding: 1;
+}
+
+.board-scroll:focused {
+    -fx-background-color: #6bbacd;
+}
+
+.board-surface, .board-scroll > .viewport, .board-scroll > .corner {
+    -fx-background-color: #0b1728;
+}
+
+.board-scroll .scroll-bar {
+    -fx-background-color: #102030;
+    -fx-padding: 2;
+}
+
+.board-scroll .scroll-bar .thumb {
+    -fx-background-color: #456077;
+    -fx-background-radius: 5;
+}
+
+.board-scroll .scroll-bar .thumb:hover {
+    -fx-background-color: #7393aa;
+}
+
+.blueprint-ball {
+    -fx-cursor: open-hand;
+}
+
+.blueprint-ball:pressed {
+    -fx-cursor: closed-hand;
+}
+
+.ball-disc {
+    -fx-fill: linear-gradient(to bottom right, #254f72, #163651 80%);
+    -fx-stroke: #68d6eb;
+    -fx-stroke-width: 1.5;
+}
+
+.blueprint-ball:hover .ball-disc, .blueprint-ball:focused .ball-disc {
+    -fx-fill: #26567a;
+    -fx-stroke: #b1f5ff;
+    -fx-stroke-width: 2.5;
+}
+
+.blueprint-ball:pressed .ball-disc {
+    -fx-fill: #1b435f;
+    -fx-stroke: white;
+}
+
+.ball-label {
+    -fx-font-family: "Monospaced";
+    -fx-font-size: 25px;
+    -fx-font-weight: bold;
+    -fx-alignment: center;
+    -fx-text-fill: #effbff;
+}
+
+.empty-disc {
+    -fx-fill: #122c41;
+    -fx-stroke: #618da7;
+    -fx-stroke-width: 1;
+}
+
+.empty-message {
+    -fx-font-size: 15px;
+    -fx-text-fill: #b1c6d8;
+}
+
+.workspace-footer {
+    -fx-padding: 12 2 13 2;
+}
+
+.count-dot {
+    -fx-fill: #6bdfef;
+}
+
+.ball-count {
+    -fx-font-family: "Monospaced";
+    -fx-text-fill: #c8e6ef;
+}
+
+.gesture-guide {
+    -fx-font-size: 12px;
+    -fx-text-fill: #aec2d3;
+}
+
+.ball-menu, .rename-dialog {
+    -fx-background-color: #14283d;
+    -fx-border-color: #4c6b84;
+}
+
+.ball-menu {
+    -fx-padding: 4;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+}
+
+.ball-menu .menu-item {
+    -fx-padding: 6 22 6 12;
+    -fx-background-radius: 3;
+}
+
+.ball-menu .menu-item:focused {
+    -fx-background-color: #35465a;
+}
+
+.ball-menu .menu-item .label {
+    -fx-text-fill: #ffc3bb;
+}
+
+.rename-dialog .label {
+    -fx-text-fill: #e6f2fc;
+}
+
+.rename-dialog .header-panel {
+    -fx-background-color: #14283d;
+}
+
+.rename-dialog .text-field {
+    -fx-background-color: #0b1728;
+    -fx-background-radius: 4;
+    -fx-border-color: #54718a;
+    -fx-border-radius: 4;
+    -fx-padding: 7 10;
+    -fx-text-fill: #f0f7ff;
+    -fx-highlight-fill: #8cecff;
+    -fx-highlight-text-fill: #09202c;
+}
+
+.rename-dialog .text-field:focused {
+    -fx-border-color: #8cecff;
+}
