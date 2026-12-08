@@ -1,4 +1,4 @@
-# Serialization Lab (`GraphsSuse`)
+# Serialization Lab
 
 A JavaFX desktop application for **CSIT228 — LA8** that demonstrates Java object serialization (`Serializable`, `ObjectOutputStream`, `ObjectInputStream`) through an interactive blueprint-themed ball/vertex board.
 
