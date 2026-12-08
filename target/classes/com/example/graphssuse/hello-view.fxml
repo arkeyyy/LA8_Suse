@@ -7,7 +7,7 @@
 <?import javafx.scene.shape.SVGPath?>
 
 <VBox xmlns="http://javafx.com/javafx/19" xmlns:fx="http://javafx.com/fxml/1"
-      fx:controller="com.example.graphssuse.HelloController"
+      fx:controller="com.example.graphssuse.HelloController" fx:id="workspace"
       prefWidth="900" prefHeight="700" styleClass="workspace" stylesheets="@blueprint.css">
     <HBox alignment="CENTER_LEFT" spacing="8" styleClass="workspace-header">
         <StackPane styleClass="lab-mark" mouseTransparent="true">
